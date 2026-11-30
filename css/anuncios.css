@@ -1,0 +1,141 @@
+/* ══════════════════════════════════════════════════════════════
+   ANUNCIOS — Franja de avisos que rota sola sobre los KPIs
+   Pausa con el mouse encima, con foco de teclado o con el botón.
+   ══════════════════════════════════════════════════════════════ */
+.announce {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 56px;
+  margin-bottom: var(--space-4);
+  background: var(--bg-card);
+  border: 1px solid var(--bg-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.announce[hidden] { display: none; }
+
+/* Bloque izquierdo: identifica la franja */
+.announce-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 var(--space-4);
+  background: linear-gradient(135deg, #1F3E94 0%, var(--institutional-blue-dark) 80%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.announce-label svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.announce-live {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #34D399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, .25);
+}
+
+/* Aviso actual */
+.announce-stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-4);
+}
+.announce-slide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.announce-slide.in { animation: announceIn .38s cubic-bezier(.2, .8, .2, 1) both; }
+
+.announce-tag {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.announce-tag.info     { color: var(--info);    background: var(--info-lt); }
+.announce-tag.warning  { color: #92400E;        background: var(--warning-lt); }
+.announce-tag.critical { color: var(--danger);  background: var(--danger-lt); }
+.announce-tag.ok       { color: var(--success); background: var(--success-lt); }
+
+.announce-text {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Controles */
+.announce-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--space-3);
+  border-left: 1px solid var(--bg-line);
+}
+.announce-count {
+  min-width: 40px;
+  margin-right: 6px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.announce-btn {
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  transition: background .15s ease, color .15s ease;
+}
+.announce-btn:hover { background: var(--bg-soft); color: var(--institutional-blue); }
+.announce-btn svg { width: 16px; height: 16px; }
+
+/* Barra de tiempo: su animación marca cuándo cambia el aviso */
+.announce-progress {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+}
+.announce-progress span {
+  display: block;
+  width: 100%; height: 100%;
+  background: var(--institutional-orange);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.announce-progress span.run { animation: announceFill var(--announce-ms, 6500ms) linear forwards; }
+
+.announce.is-paused .announce-progress span,
+.announce:hover .announce-progress span,
+.announce:has(:focus-visible) .announce-progress span { animation-play-state: paused; }
+
+@keyframes announceFill { to { transform: scaleX(1); } }
+@keyframes announceIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+  .announce-label strong { display: none; }
+  .announce-label { padding: 0 var(--space-3); }
+  .announce-count { display: none; }
+  .announce-slide { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 0; }
+}
+
+/* Movimiento reducido: sin desplazamiento; el cambio de aviso sigue su tiempo */
+@media (prefers-reduced-motion: reduce) {
+  .announce-slide.in { animation: none; }
+  .announce-progress span { opacity: 0; }
+}
